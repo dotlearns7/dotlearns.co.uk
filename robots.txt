@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dotlearns.co.uk/sitemap.xml
