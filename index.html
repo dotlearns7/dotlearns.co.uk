@@ -3,80 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dotlearns · Creatures that teach themselves</title>
-<meta name="description" content="Dotlearns: little creatures that learn by trial and error. Real evolution simulations you can watch on YouTube and play with in your browser.">
-<link rel="canonical" href="https://dotlearns.co.uk/">
-<meta property="og:title" content="Dotlearns · Creatures that teach themselves">
-<meta property="og:description" content="Real evolution simulations. Watch them learn, then try it yourself.">
-<meta property="og:url" content="https://dotlearns.co.uk/">
-<meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#0E1A17">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<title>Experiment 001: Nibbo learns to walk · Dotlearns</title>
+<meta name="description" content="Watch the real run where 1,000 Nibbos taught themselves to walk, then evolve your own in your browser.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
-<style>
-  .hero-stage{position:relative;border-radius:24px;overflow:hidden;background:var(--ink2);border:1px solid var(--line);aspect-ratio:4/3}
-  .hero-stage canvas{width:100%;height:100%;display:block;border-radius:0;aspect-ratio:auto;background:none}
-  .hero-stage .tag{position:absolute;left:18px;top:14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage)}
-  .exp{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
-  .soon{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
-  .exp h3{font-size:24px;margin:6px 0 8px}
-  @media (max-width:820px){.exp{grid-template-columns:1fr}}
-</style>
+<link rel="stylesheet" href="../css/site.css">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="wordmark" href="./" aria-label="dotlearns home">d<span class="o"></span>tlearns</a>
-    <nav><a href="#how">How it works</a><a href="#experiments">Experiments</a><a href="https://www.youtube.com/@Dotlearns" rel="noopener">YouTube</a></nav>
+    <a class="wordmark" href="../">d<span class="o"></span>tlearns</a>
+    <nav><a href="../#how">How it works</a><a href="#model">Model card</a></nav>
   </header>
 
-  <div class="hero">
-    <div>
-      <span class="pill">Evolution, simulated</span>
-      <h1>Creatures that teach themselves.</h1>
-      <p class="lead">Meet Nibbo. He has a round body, two legs and a tiny brain. Nobody tells him how to move. We make a thousand of him, keep what works, and let him learn by trial and error.</p>
-      <div class="row" style="margin-top:26px">
-        <a class="btn" href="https://www.youtube.com/@Dotlearns" rel="noopener">Watch on YouTube</a>
-        <a class="btn ghost" href="#how">How it works</a>
-      </div>
-    </div>
-    <div class="hero-stage"><canvas id="hero" aria-label="A real Nibbo from generation 1 falling over, then one from generation 100 walking"></canvas><div class="tag" id="hero-lab">Generation 1</div></div>
+  <span class="pill">Experiment 001</span>
+  <h1>Nibbo learns to walk.</h1>
+  <p class="lead">1,000 Nibbos per generation. One goal: get as far as they can. Nobody taught them how. This is the real run from the video, plus a lab where you can evolve your own.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="watch">Watch the real run</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="evolve">Evolve your own</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="world">Change the world</button>
   </div>
 
-  <section id="how">
-    <h2>How a Nibbo learns</h2>
-    <p class="lead" style="margin-bottom:30px">Everything you see is a real physics simulation, replayed exactly as it happened. No animation, no motion capture.</p>
-    <div class="grid3">
-      <div class="card"><div class="step-n">01 · TRY</div><h3>1,000 random brains</h3><p>Every Nibbo gets a brain of 12 simple neurons wired at random, and 15 seconds to get as far as he can. Staying on his feet counts for a lot.</p></div>
-      <div class="card"><div class="step-n">02 · KEEP</div><h3>The best become parents</h3><p>The top 200 have children. Each child is a copy with a few tiny random changes; some mix two parents. The top 10 carry on unchanged.</p></div>
-      <div class="card"><div class="step-n">03 · REPEAT</div><h3>Hundreds of generations</h3><p>Nobody teaches them anything. Over hundreds of generations, falling turns into standing, and standing into something better.</p></div>
-    </div>
-  </section>
+  <div class="stage"><canvas id="stage" width="1600" height="700"></canvas>
+    <div class="hud"><div class="k" id="hudk">GENERATION</div><div class="v" id="hudv">1</div><div class="d" id="hudd">0.0 m</div></div>
+  </div>
 
-  <section id="experiments">
-    <h2>Experiments</h2>
-    <div class="card exp" style="margin-top:22px">
-      <div>
-        <div class="soon">Experiment 001 · coming soon</div>
-        <h3>Nibbo learns to walk</h3>
-        <p style="margin:0">600 generations, 600,000 attempts. When the episode is out, this is where you'll be able to scroll through every generation of the real run, and evolve your own Nibbos right here in your browser.</p>
+  <!-- 1. the real run -->
+  <div class="panel on" id="p-watch">
+    <div class="controls">
+      <div class="ctl" style="grid-column:1/-1">
+        <label>Generation <b id="genlbl">1</b></label>
+        <input type="range" id="gen" min="1" max="600" value="1">
+        <small>Every generation's best Nibbo from the run in the video. Drag to see how walking emerged.</small>
       </div>
-      <a class="btn ghost" href="https://www.youtube.com/@Dotlearns" rel="noopener">Subscribe for it</a>
     </div>
+    <div class="row">
+      <button class="btn" id="playW">Replay</button>
+      <button class="btn ghost" data-jump="1">Gen 1</button>
+      <button class="btn ghost" data-jump="82">Gen 82: first to never fall</button>
+      <button class="btn ghost" data-jump="407">Gen 407: the breakthrough</button>
+      <button class="btn ghost" data-jump="600">Gen 600: champion</button>
+    </div>
+    <div class="chart"><canvas id="chartW"></canvas></div>
+    <p class="note">Best distance in 15 seconds, for each of the 600 generations. The white dot is the generation you're watching.</p>
+  </div>
+
+  <!-- 2. evolve your own -->
+  <div class="panel" id="p-evolve">
+    <div class="controls">
+      <div class="ctl"><label>Nibbos per generation <b id="nl">100</b></label><input type="range" id="N" min="20" max="300" step="10" value="100">
+        <small>More Nibbos find better ideas, but each generation takes longer. The video used 1,000.</small></div>
+      <div class="ctl"><label>Mutation strength <b id="ml">1.0</b></label><input type="range" id="mut" min="0.2" max="3" step="0.1" value="1">
+        <small>How big the random changes to each child's brain are.</small></div>
+      <div class="ctl"><label>How much falling matters <b id="fl">2</b></label><input type="range" id="fall" min="0" max="4" step="0.5" value="2">
+        <small>0: only distance counts, so falling and scraping along is fine. Higher: staying upright matters more. The video used 2.</small></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="startE">Start evolving</button>
+      <button class="btn ghost" id="pauseE" disabled>Pause</button>
+      <span class="note" id="statusE">Starts from completely random brains, just like generation 1.</span>
+    </div>
+    <div class="chart"><canvas id="chartE"></canvas></div>
+    <p class="note">Your best distance per generation. Can yours beat the video's champion, 25.2 metres?</p>
+  </div>
+
+  <!-- 3. change the world -->
+  <div class="panel" id="p-world">
+    <div class="controls">
+      <div class="ctl"><label>Which Nibbo <b id="wgl">600</b></label><input type="range" id="wgen" min="1" max="600" value="600">
+        <small>Pick a generation's champion from the real run.</small></div>
+      <div class="ctl"><label>Gravity <b id="gl">9.8</b> m/s²</label><input type="range" id="grav" min="1.6" max="20" step="0.1" value="9.8">
+        <small>Earth is 9.8. The Moon is 1.6. Mars is about 3.7.</small></div>
+      <div class="ctl"><label>Ground grip <b id="ggl">100%</b></label><input type="range" id="grip" min="0.1" max="2" step="0.05" value="1">
+        <small>Lower it to make the ground icy.</small></div>
+    </div>
+    <div class="row"><button class="btn" id="playX">Run it</button>
+      <button class="btn ghost" data-preset="moon">The Moon</button><button class="btn ghost" data-preset="mars">Mars</button>
+      <button class="btn ghost" data-preset="ice">Ice</button><button class="btn ghost" data-preset="earth">Back to Earth</button></div>
+    <p class="note" id="worldRes">Nibbo learned on Earth. Does his walk still work anywhere else?</p>
+  </div>
+
+  <section id="model" class="model-card">
+    <h2>Model card</h2>
+    <p>How this experiment works, in plain English.</p>
+    <dl>
+      <dt>The body</dt><dd>A round body on 2 legs, each with a hip, a knee and a foot (heel and toe). 4 muscles, each limited in how hard and how fast it can pull. The body never changes; only the brain learns.</dd>
+      <dt>The brain</dt><dd>12 simple neurons. 30 times a second it senses whether each foot is touching the ground, how tilted and how high the body is, how fast it's moving, and a steady rhythm. It decides how hard each muscle pulls.</dd>
+      <dt>The score</dt><dd>Distance travelled in 15 seconds, multiplied by the share of time spent upright, squared. Falling over cuts the score hard.</dd>
+      <dt>How they learn</dt><dd>Each generation, the best 20% become parents. Children are copies with small random changes to their brains, and about 3 in 10 mix 2 parents. The best few are kept unchanged.</dd>
+      <dt>The physics</dt><dd>A spring-and-mass simulation run 360 times a second, with gravity, ground friction and no other help. Nothing is animated by hand.</dd>
+      <dt>The real run</dt><dd>1,000 Nibbos per generation for 600 generations: 600,000 attempts.</dd>
+      <dt>Honest limits</dt><dd>It's a 2D simulation, much simpler than a real animal. It shows how trial and error can find movement, not how real creatures evolved. In your browser, the replay of generation 1 can differ by a few centimetres from the video, because tiny rounding differences grow quickly in a creature that's falling over.</dd>
+    </dl>
   </section>
 
-  <footer>
-    <div class="row" style="justify-content:space-between">
-      <span>© 2026 Dotlearns. All rights reserved. · Simulations built in code, run in your browser.</span>
-      <span><a href="https://www.youtube.com/@Dotlearns" rel="noopener">YouTube</a></span>
-    </div>
-  </footer>
+  <footer>© 2026 Dotlearns. All rights reserved. The simulation code is not licensed for reuse; it's available on request. · <a href="../">dotlearns.co.uk</a></footer>
 </div>
-<script src="js/nibbo.js"></script>
-<script src="js/draw.js"></script>
-<script src="js/hero-genomes.js"></script>
-<script src="js/hero.js"></script>
+
+<script src="../js/nibbo.js"></script>
+<script src="../js/draw.js"></script>
+<script src="lab.js"></script>
 </body>
 </html>
