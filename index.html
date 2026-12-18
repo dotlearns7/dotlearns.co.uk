@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dotlearns · Creatures that teach themselves</title>
+<meta name="description" content="Dotlearns: little creatures that learn by trial and error. Real evolution simulations you can watch on YouTube and play with in your browser.">
+<link rel="canonical" href="https://dotlearns.co.uk/">
+<meta property="og:title" content="Dotlearns · Creatures that teach themselves">
+<meta property="og:description" content="Real evolution simulations. Watch them learn, then try it yourself.">
+<meta property="og:url" content="https://dotlearns.co.uk/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#2E6A59">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.hero-stage{position:relative;border-radius:24px;overflow:hidden;background:var(--ink2);border:1px solid var(--line);aspect-ratio:4/3}
+.hero-stage canvas{width:100%;height:100%;display:block;border-radius:0;aspect-ratio:auto;background:none}
+.hero-stage .tag{position:absolute;left:18px;top:14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage)}
+.exp{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.soon{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+.exp h3{font-size:24px;margin:6px 0 8px}
+@media (max-width:820px){.exp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="wordmark" href="./" aria-label="dotlearns home">d<span class="o"></span>tlearns</a>
+<nav><a href="#how">How it works</a><a href="#experiments">Experiments</a><a href="https://www.youtube.com/@Dotlearns" rel="noopener">YouTube</a></nav>
+</header>
+<div class="hero">
+<div>
+<span class="pill">Evolution, simulated</span>
+<h1>Creatures that teach themselves.</h1>
+<p class="lead">Meet Nibbo. He has a round body, two legs and a tiny brain. Nobody tells him how to move. We make a thousand of him, keep what works, and let him learn by trial and error.</p>
+<div class="row" style="margin-top:26px">
+<a class="btn" href="https://www.youtube.com/@Dotlearns" rel="noopener">Watch on YouTube</a>
+<a class="btn ghost" href="#how">How it works</a>
+</div>
+</div>
+<div class="hero-stage"><canvas id="hero" aria-label="A real Nibbo from generation 1 falling over, then one from generation 100 walking"></canvas><div class="tag" id="hero-lab">Generation 1</div></div>
+</div>
+<section id="how">
+<h2>How a Nibbo learns</h2>
+<p class="lead" style="margin-bottom:30px">Everything you see is a real physics simulation, replayed exactly as it happened. No animation, no motion capture.</p>
+<div class="grid3">
+<div class="card"><div class="step-n">01 · TRY</div><h3>1,000 random brains</h3><p>Every Nibbo gets a brain of 12 simple neurons wired at random, and 15 seconds to get as far as he can. Staying on his feet counts for a lot.</p></div>
+<div class="card"><div class="step-n">02 · KEEP</div><h3>The best become parents</h3><p>The top 200 have children. Each child is a copy with a few tiny random changes; some mix two parents. The top 10 carry on unchanged.</p></div>
+<div class="card"><div class="step-n">03 · REPEAT</div><h3>Hundreds of generations</h3><p>Nobody teaches them anything. Over hundreds of generations, falling turns into standing, and standing into something better.</p></div>
+</div>
+</section>
+<section id="experiments">
+<h2>Experiments</h2>
+<div class="card exp" style="margin-top:22px">
+<div>
+<div class="soon">Experiment 001 · out now</div>
+<h3>Nibbo learns to walk</h3>
+<p style="margin:0">600 generations, 600,000 attempts. Scroll through every generation of the real run from the video, then evolve your own Nibbos right here in your browser.</p>
+</div>
+<a class="btn" href="ep001/">Open the lab</a>
+</div>
+</section>
+<footer>
+<div class="row" style="justify-content:space-between">
+<span>© 2026 Dotlearns. All rights reserved. · Simulations built in code, run in your browser.</span>
+<span><a href="https://www.youtube.com/@Dotlearns" rel="noopener">YouTube</a></span>
+</div>
+</footer>
+</div>
+<script src="js/nibbo.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/hero-genomes.js"></script>
+<script src="js/hero.js"></script>
+</body>
+</html>
