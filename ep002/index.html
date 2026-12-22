@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment 002: Hide and hunt · Dotlearns</title>
+<meta name="description" content="Pit any hider from 800 generations against any hunter, bend the rules, and run hundreds of matches in your browser. The real run from the video.">
+<link rel="canonical" href="https://dotlearns.co.uk/ep002/">
+<meta property="og:title" content="Experiment 002: Hide and hunt · Dotlearns">
+<meta property="og:description" content="One hides, one hunts. 800 generations of real AI brains, playable in your browser.">
+<meta property="og:url" content="https://dotlearns.co.uk/ep002/">
+<meta name="theme-color" content="#2E6A59">
+
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:end;margin:20px 0 6px}
+  .vs .mid{font-weight:800;color:var(--sage);padding-bottom:30px}
+  .side{display:flex;align-items:center;gap:10px;font-weight:700}
+  .dot{width:16px;height:16px;border-radius:50%;display:inline-block}
+  .dot.h{background:var(--bone)} .dot.k{background:#12302A;box-shadow:inset 0 0 0 3px var(--bone)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .presets .btn{padding:8px 14px;font-size:13.5px}
+  .result{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}
+  .stat{background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .stat .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage)}
+  .stat .v{font-size:30px;font-weight:800;color:var(--leaf);line-height:1.15}
+  .stat .s{font-size:12.5px;color:var(--sage)}
+  .hud .v{font-size:28px}
+  .hud2{position:absolute;right:20px;top:16px;text-align:right;pointer-events:none}
+  .hud2 .k{font-size:12px;letter-spacing:.12em;color:var(--sage)} .hud2 .v{font-size:28px;font-weight:800;color:var(--bone)}
+  .flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;font-size:clamp(22px,4vw,44px);color:var(--ink);background:var(--leaf);padding:10px 22px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .flash.on{opacity:1}
+  .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg button{background:transparent;border:0;color:var(--bone);font:600 13.5px var(--font);padding:8px 14px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--bone);color:var(--ink)}
+  @media (max-width:640px){.vs{grid-template-columns:1fr}.vs .mid{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="wordmark" href="../" aria-label="dotlearns home">d<span class="o"></span>tlearns</a>
+    <nav><a href="../#experiments">Experiments</a><a href="#model">Model card</a><a href="https://youtu.be/orl4sBRnWkI" rel="noopener">The video</a></nav>
+  </header>
+
+  <span class="pill">Experiment 002</span>
+  <h1>One hides. One hunts.</h1>
+  <p class="lead">200 hiders and 200 hunters learned against each other for 800 generations. Every brain below is a real champion from that run. Put any two in the arena, bend the rules, and see who wins.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="match">Pick a match-up</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="rules">Bend the rules</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="many">Run 200 matches</button>
+  </div>
+
+  <div class="stage"><canvas id="stage" width="1680" height="980" aria-label="Top-down arena with a hider and a hunter"></canvas>
+    <div class="hud"><div class="k">MATCH CLOCK</div><div class="v" id="clock">0:00</div><div class="d" id="who">Hider gen 580 · Hunter gen 800</div></div>
+    <div class="hud2"><div class="k">HUNTER CAN SEE HIM</div><div class="v" id="seen">0%</div></div>
+    <div class="flash" id="flash">CAUGHT</div>
+  </div>
+
+  <div class="vs">
+    <div class="ctl"><label><span class="side"><i class="dot h"></i>Hider: generation</span><b id="hgl">580</b></label><input type="range" id="hg" min="1" max="800" value="580"></div>
+    <div class="mid">VS</div>
+    <div class="ctl"><label><span class="side"><i class="dot k"></i>Hunter: generation</span><b id="kgl">800</b></label><input type="range" id="kg" min="1" max="800" value="800"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" id="play">Play match</button>
+    <button class="btn ghost" id="next">New start positions</button>
+    <span class="seg" role="group" aria-label="Playback speed"><button data-sp="1" aria-pressed="true">1×</button><button data-sp="2" aria-pressed="false">2×</button><button data-sp="4" aria-pressed="false">4×</button></span>
+    <span class="note" id="matchNo">Match #117</span>
+  </div>
+
+  <!-- 1. match-ups -->
+  <div class="panel on" id="p-match">
+    <div class="presets">
+      <button class="btn ghost" data-pre="1,1,0">Generation 1 vs 1</button>
+      <button class="btn ghost" data-pre="150,150,29">Gen 150: the hunters win</button>
+      <button class="btn ghost" data-pre="201,150,26">Gen 201: he hides</button>
+      <button class="btn ghost" data-pre="580,800,117">Gen 580: he runs</button>
+      <button class="btn ghost" data-pre="1,800,2">Time travel: gen-1 hider vs gen-800 hunter</button>
+      <button class="btn ghost" data-pre="800,1,0">Gen-800 hider vs gen-1 hunter</button>
+      <button class="btn ghost" data-pre="800,800,309">Champions: 800 vs 800</button>
+    </div>
+    <div class="chart"><canvas id="chartRun"></canvas></div>
+    <p class="note">How often the hunters caught the hider in each generation of the real run. Hunters took over early; then, between generations 540 and 571, the hiders found their answer. The dot shows the hider generation you picked.</p>
+  </div>
+
+  <!-- 2. rules -->
+  <div class="panel" id="p-rules">
+    <div class="controls">
+      <div class="ctl"><label>Hunter top speed <b id="ksl">2.8 m/s</b></label><input type="range" id="ks" min="2.0" max="3.8" step="0.1" value="2.8">
+        <small>In the video both have the same top speed: 2.8 m/s.</small></div>
+      <div class="ctl"><label>Hunter turning circle <b id="ktl">0.93 m</b></label><input type="range" id="kt" min="1.5" max="5" step="0.1" value="3.0">
+        <small>Higher turn rate = tighter circle. The hider's is 0.70 m. Can a tighter-turning hunter cut the corner?</small></div>
+      <div class="ctl"><label>Hunter field of view <b id="kfl">140°</b></label><input type="range" id="kf" min="40" max="360" step="10" value="140">
+        <small>The hunter sees in front of him only. 360° gives him eyes all the way round, like the hider.</small></div>
+      <div class="ctl"><label>How far they can see <b id="rgl">12 m</b></label><input type="range" id="rg" min="4" max="28" step="1" value="12">
+        <small>Same for both. Walls always block sight.</small></div>
+    </div>
+    <div class="row"><button class="btn ghost" id="resetRules">Back to the video's rules</button>
+      <span class="note">The brains learned under the video's rules. Change them and see whether what they learned still works.</span></div>
+  </div>
+
+  <!-- 3. many matches -->
+  <div class="panel" id="p-many">
+    <div class="row" style="margin:20px 0 6px">
+      <button class="btn" id="runMany">Run 200 matches</button>
+      <button class="btn ghost" id="sweep">Every hider generation vs this hunter</button>
+      <span class="note" id="manyStatus">Runs the current match-up and rules from 200 different starting positions.</span>
+    </div>
+    <div class="result" id="res" hidden>
+      <div class="stat"><div class="k">Caught</div><div class="v" id="rC">-</div><div class="s">of 200 matches</div></div>
+      <div class="stat"><div class="k">Hider survives</div><div class="v" id="rT">-</div><div class="s">on average, out of 30 s</div></div>
+      <div class="stat"><div class="k">Hunter can see him</div><div class="v" id="rS">-</div><div class="s">of the time, on average</div></div>
+    </div>
+    <div class="chart"><canvas id="chartSweep"></canvas></div>
+    <p class="note" id="sweepNote">Press "Every hider generation" to test hiders from generations 1 to 800, 40 matches each, against the hunter you picked.</p>
+  </div>
+
+  <section id="model" class="model-card">
+    <h2>Model card</h2>
+    <p>How this experiment works, in plain English.</p>
+    <dl>
+      <dt>The arena</dt><dd>24 × 14 metres with seven walls. Walls block movement and sight. Seen from above, each Nibbo is a circle with one eye.</dd>
+      <dt>Eyes</dt><dd>The hunter sees 140° in front of him. The hider sees all the way round. Both see up to 12 metres.</dd>
+      <dt>Bodies</dt><dd>Same top speed, 2.8 m/s. The hider turns more sharply: a 0.70 m turning circle against the hunter's 0.93 m.</dd>
+      <dt>The brain</dt><dd>12 neurons, 20 times a second. Inputs: 8 feelers measuring distance to walls; whether it can see the other one, which way and how far; where it last saw it and how long ago; its own speed; and 2 memory slots. Outputs: which way to turn, and how fast to go.</dd>
+      <dt>A match</dt><dd>30 seconds. If the hunter gets within 0.8 metres, that's a catch.</dd>
+      <dt>The score</dt><dd>The hider scores the seconds he survives. The hunter scores for catching him fast, plus a little for keeping him in sight and staying close.</dd>
+      <dt>How they learn</dt><dd>200 hiders and 200 hunters. Each plays 8 matches a generation against random opponents. The best 80 of each side become parents; children are copies with small random changes, and about 3 in 10 mix 2 parents. The best 10 carry on unchanged.</dd>
+      <dt>The real run</dt><dd>800 generations: 1,280,000 matches. This page loads every generation's champion hider and hunter.</dd>
+      <dt>Honest limits</dt><dd>It's a simple 2D game, not real animals. Your browser does its maths slightly differently from the program that made the video, so a single match can drift apart after 10 seconds or so. Across hundreds of matches the results come out the same.</dd>
+    </dl>
+  </section>
+
+  <footer>© 2026 Dotlearns. All rights reserved. · <a href="../">dotlearns.co.uk</a> · <a href="https://youtu.be/orl4sBRnWkI" rel="noopener">Watch the video</a></footer>
+</div>
+<script src="sim.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
