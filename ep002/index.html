@@ -36,6 +36,7 @@
   .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
   .seg button{background:transparent;border:0;color:var(--bone);font:600 13.5px var(--font);padding:8px 14px;cursor:pointer}
   .seg button[aria-pressed="true"]{background:var(--bone);color:var(--ink)}
+  .new{background:var(--leaf);color:var(--ink);font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:2px 7px;margin-left:5px;vertical-align:1px}
   .wrapseg{flex-wrap:wrap;border-radius:18px;margin:6px 0}
   @media (max-width:640px){.vs{grid-template-columns:1fr}.vs .mid{display:none}}
 </style>
@@ -54,7 +55,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-p="match">Pick a match-up</button>
     <button class="tab" role="tab" aria-selected="false" data-p="rules">Bend the rules</button>
-    <button class="tab" role="tab" aria-selected="false" data-p="score">Change the score</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="score">Change the score <span class="new">NEW</span></button>
     <button class="tab" role="tab" aria-selected="false" data-p="many">Run 200 matches</button>
   </div>
 
@@ -168,6 +169,6 @@
   <footer>© 2026 Dotlearns. All rights reserved. · <a href="../">dotlearns.co.uk</a> · <a href="https://youtu.be/orl4sBRnWkI" rel="noopener">Watch the video</a></footer>
 </div>
 <script src="sim.js"></script>
-<script src="lab.js?v=2"></script>
+<script src="lab.js?v=3"></script>
 </body>
 </html>

@@ -175,11 +175,13 @@
     if (t.dataset.p === 'match') drawRunChart();
     if (t.dataset.p === 'score') loadSets().then(drawScore).catch(scoreFail);
   });
+  function openHash() { if (location.hash === '#score') { document.querySelector('.tab[data-p=score]').click(); setTimeout(() => $('p-score').scrollIntoView({ behavior: 'smooth', block: 'center' }), 400); } }
+  window.addEventListener('hashchange', openHash);
   window.addEventListener('resize', () => { drawRunChart(); drawScore(); });
 
   /* ---------- load ---------- */
   arena();
   Promise.all([fetch('champs.bin').then(r => r.arrayBuffer()), fetch('run2.json').then(r => r.json())]).then(([b, j]) => {
-    W = S.decodeF16(b); SETS[0] = W; SET_LEN = W.length; RUN = j; rulesUI(); drawRunChart(); runMatch(true);
+    W = S.decodeF16(b); SETS[0] = W; SET_LEN = W.length; RUN = j; rulesUI(); drawRunChart(); runMatch(true); openHash();
   }).catch(() => { $('who').textContent = 'Could not load the brains. Please refresh.'; });
 })();
