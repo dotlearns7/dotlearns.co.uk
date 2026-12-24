@@ -2,8 +2,9 @@
 (function () {
   const S = window.HideSim, $ = id => document.getElementById(id);
   const C = { pine: '#2E6A59', floor: '#357564', grid: 'rgba(188,223,210,.10)', wall: '#12302A', cream: '#F6F3EA', leaf: '#C2F07A', sage: '#BCDFD2', deep: '#12302A' };
-  let W = null, RUN = null;
-  const st = { hg: 580, kg: 800, cfg: 117, speed: 1, rules: Object.assign({}, S.DEFAULTS), trace: null, res: null, t0: 0, playing: false, last: 0, simT: 0 };
+  let W = null, RUN = null, SCORE = null; const SETS = [null, null, null], SRC = ['champs.bin', 'champs-catch1.bin', 'champs-catch2.bin'], TAGS = ['', ' (catch only, run 1)', ' (catch only, run 2)'];
+  const hOff = g => st.hset * SET_LEN + S.offsets(g, 0), kOff = (g, k) => (k === undefined ? st.kset : k) * SET_LEN + S.offsets(g, 1); let SET_LEN = 0;
+  const st = { hset: 0, kset: 0, hg: 580, kg: 800, cfg: 117, speed: 1, rules: Object.assign({}, S.DEFAULTS), trace: null, res: null, t0: 0, playing: false, last: 0, simT: 0 };
 
   const cv = $('stage'), cx = cv.getContext('2d');
   const PAD = 30, SC = (cv.width - 2 * PAD) / S.AW;
@@ -66,8 +67,8 @@
   /* ---------- matches ---------- */
   function runMatch(autoplay) {
     if (!W) return;
-    st.res = S.play(W, S.offsets(st.hg, 0), S.offsets(st.kg, 1), st.cfg, st.rules, true); st.trace = st.res.trace;
-    $('who').textContent = `Hider gen ${st.hg} · Hunter gen ${st.kg}`; $('matchNo').textContent = 'Match #' + st.cfg;
+    st.res = S.play(W, hOff(st.hg), kOff(st.kg), st.cfg, st.rules, true); st.trace = st.res.trace;
+    $('who').textContent = `Hider gen ${st.hg}${TAGS[st.hset]} · Hunter gen ${st.kg}${TAGS[st.kset]}`; $('matchNo').textContent = 'Match #' + st.cfg;
     $('flash').classList.remove('on'); st.simT = 0; frame(0);
     if (autoplay) { st.playing = true; st.last = performance.now(); requestAnimationFrame(tick); }
   }
@@ -103,7 +104,7 @@
   }
 
   /* ---------- many matches ---------- */
-  function batch(hg, kg, n, cfg0) { let c = 0, t = 0, s = 0; for (let k = 0; k < n; k++) { const r = S.play(W, S.offsets(hg, 0), S.offsets(kg, 1), cfg0 + k, st.rules, false); c += r.caught; t += r.t; s += r.seen; } return { c, t: t / n, s: s / n }; }
+  function batch(hg, kg, n, cfg0, ks) { let c = 0, t = 0, s = 0; for (let k = 0; k < n; k++) { const r = S.play(W, hOff(hg), kOff(kg, ks), cfg0 + k, st.rules, false); c += r.caught; t += r.t; s += r.seen; } return { c, t: t / n, s: s / n }; }
   $('runMany').onclick = () => {
     $('manyStatus').textContent = 'Running…';
     setTimeout(() => { const r = batch(st.hg, st.kg, 200, 0); $('res').hidden = false;
@@ -122,15 +123,39 @@
     })();
   };
 
+  /* ---------- change the score ---------- */
+  let loading = null;
+  function loadSets() {   // the catch-only brains load only when somebody opens this tab
+    if (!loading) loading = Promise.all([fetch(SRC[1]).then(ok), fetch(SRC[2]).then(ok), fetch('catch-only.json').then(r => r.json())]).then(([a, b, j]) => {
+      SETS[1] = S.decodeF16(a); SETS[2] = S.decodeF16(b); SCORE = j;
+      const all = new Float32Array(SET_LEN * 3); SETS.forEach((x, i) => all.set(x, i * SET_LEN)); W = all;
+    }).catch(e => { loading = null; throw e; });
+    return loading;
+  }
+  function ok(r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }
+  function scoreFail() { $('cmpNote').textContent = 'Could not load the catch-only brains. Please open this tab again.'; }
+  function segs() { for (const [id, v] of [['hset', st.hset], ['kset', st.kset]]) document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.set === v)); }
+  function drawScore() {
+    if (!SCORE || !RUN || !$('p-score').classList.contains('on')) return;
+    const L = a => smooth(a, 8).map((v, i) => [i + 1, v]);
+    lineChart($('chartScore'), [{ col: '#FF9E80', pts: L(SCORE.catch2) }, { col: C.cream, pts: L(SCORE.catch1) }, { col: C.leaf, pts: L(RUN.catch) }]);
+  }
+  for (const id of ['hset', 'kset']) document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => loadSets().then(() => { st[id] = +b.dataset.set; segs(); $('cmpRes').hidden = true; runMatch(true); }).catch(scoreFail));
+  $('cmp').onclick = () => { $('cmpNote').textContent = 'Running 600 matches…'; loadSets().then(() => {
+    let i = 0; const out = []; $('cmpRes').hidden = false; for (const k of [0, 1, 2]) $('c' + k).textContent = '…';
+    (function step() { const r = batch(st.hg, st.kg, 200, 0, i); out.push(r.c); $('c' + i).textContent = Math.round(r.c / 2) + '%';
+      if (++i < 3) setTimeout(step, 20); else $('cmpNote').textContent = `Gen-${st.kg} hunters against the gen-${st.hg} hider${TAGS[st.hset]}, 200 matches each.`; })();
+  }).catch(scoreFail); };
+
   /* ---------- controls ---------- */
   const bind = (id, fn) => $(id).addEventListener('input', fn);
   bind('hg', e => { st.hg = +e.target.value; $('hgl').textContent = st.hg; drawRunChart(); runMatch(false); });
   bind('kg', e => { st.kg = +e.target.value; $('kgl').textContent = st.kg; runMatch(false); });
   $('play').onclick = () => runMatch(true);
   $('next').onclick = () => { st.cfg = Math.floor(Math.random() * 1000); runMatch(true); };
-  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { st.speed = +b.dataset.sp; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  document.querySelectorAll('.seg button[data-sp]').forEach(b => b.onclick = () => { st.speed = +b.dataset.sp; document.querySelectorAll('.seg button[data-sp]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => {
-    const [h, k, c] = b.dataset.pre.split(',').map(Number); st.hg = h; st.kg = k; st.cfg = c;
+    const [h, k, c] = b.dataset.pre.split(',').map(Number); st.hg = h; st.kg = k; st.cfg = c; st.hset = st.kset = 0; segs();
     $('hg').value = h; $('kg').value = k; $('hgl').textContent = h; $('kgl').textContent = k; drawRunChart(); runMatch(true);
   });
   const rulesUI = () => {
@@ -148,12 +173,13 @@
     document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
     if (t.dataset.p === 'match') drawRunChart();
+    if (t.dataset.p === 'score') loadSets().then(drawScore).catch(scoreFail);
   });
-  window.addEventListener('resize', drawRunChart);
+  window.addEventListener('resize', () => { drawRunChart(); drawScore(); });
 
   /* ---------- load ---------- */
   arena();
   Promise.all([fetch('champs.bin').then(r => r.arrayBuffer()), fetch('run2.json').then(r => r.json())]).then(([b, j]) => {
-    W = S.decodeF16(b); RUN = j; rulesUI(); drawRunChart(); runMatch(true);
+    W = S.decodeF16(b); SETS[0] = W; SET_LEN = W.length; RUN = j; rulesUI(); drawRunChart(); runMatch(true);
   }).catch(() => { $('who').textContent = 'Could not load the brains. Please refresh.'; });
 })();

@@ -36,6 +36,7 @@
   .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
   .seg button{background:transparent;border:0;color:var(--bone);font:600 13.5px var(--font);padding:8px 14px;cursor:pointer}
   .seg button[aria-pressed="true"]{background:var(--bone);color:var(--ink)}
+  .wrapseg{flex-wrap:wrap;border-radius:18px;margin:6px 0}
   @media (max-width:640px){.vs{grid-template-columns:1fr}.vs .mid{display:none}}
 </style>
 </head>
@@ -53,6 +54,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-p="match">Pick a match-up</button>
     <button class="tab" role="tab" aria-selected="false" data-p="rules">Bend the rules</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="score">Change the score</button>
     <button class="tab" role="tab" aria-selected="false" data-p="many">Run 200 matches</button>
   </div>
 
@@ -105,6 +107,31 @@
       <span class="note">The brains learned under the video's rules. Change them and see whether what they learned still works.</span></div>
   </div>
 
+  <!-- score: catch only, asked for in the video's comments -->
+  <div class="panel" id="p-score">
+    <p class="lead" style="margin-top:18px">You asked: did the hunters get lazy because they earned points just for seeing the hider?</p>
+    <p class="note">So the whole thing was run again, twice, with those points taken away. <b>Only the catch counts.</b> Everything else is the same. Swap the hunters in and see if they're any better.</p>
+    <div class="controls">
+      <div class="ctl"><label>These hunters learned with</label>
+        <div class="seg wrapseg" id="kset" role="group" aria-label="Which run the hunter comes from"><button data-set="0" aria-pressed="true">Points for seeing him (the video)</button><button data-set="1" aria-pressed="false">Only the catch, run 1</button><button data-set="2" aria-pressed="false">Only the catch, run 2</button></div>
+        <small>In the video the hunter scores for catching him fast, plus a little for keeping him in sight and staying close.</small></div>
+      <div class="ctl"><label>The hider comes from</label>
+        <div class="seg wrapseg" id="hset" role="group" aria-label="Which run the hider comes from"><button data-set="0" aria-pressed="true">The video's run</button><button data-set="1" aria-pressed="false">Catch-only run 1</button><button data-set="2" aria-pressed="false">Catch-only run 2</button></div>
+        <small>Keep the same hider and change the hunter for a fair test. The hider always scores the seconds he survives.</small></div>
+    </div>
+    <div class="row" style="margin:16px 0 6px">
+      <button class="btn" id="cmp">Test all 3 hunters</button>
+      <span class="note" id="cmpNote">Puts each hunter against the hider you picked, 200 matches each, using the generations set above.</span>
+    </div>
+    <div class="result" id="cmpRes" hidden>
+      <div class="stat"><div class="k">Points for seeing him</div><div class="v" id="c0">-</div><div class="s">caught</div></div>
+      <div class="stat"><div class="k">Only the catch, run 1</div><div class="v" id="c1">-</div><div class="s">caught</div></div>
+      <div class="stat"><div class="k">Only the catch, run 2</div><div class="v" id="c2">-</div><div class="s">caught</div></div>
+    </div>
+    <div class="chart"><canvas id="chartScore"></canvas></div>
+    <p class="note"><span style="color:var(--leaf);font-weight:700">Green:</span> the video's run. <span style="color:var(--bone);font-weight:700">Cream and coral:</span> the 2 catch-only runs. This is how often the hunters caught their own hiders while both sides were learning. Over the last 200 generations it's 51% in the video's run, and 46% in both catch-only runs. So taking the points away didn't help the hunters. One champion can still beat another, so try a few generations.</p>
+  </div>
+
   <!-- 3. many matches -->
   <div class="panel" id="p-many">
     <div class="row" style="margin:20px 0 6px">
@@ -133,6 +160,7 @@
       <dt>The score</dt><dd>The hider scores the seconds he survives. The hunter scores for catching him fast, plus a little for keeping him in sight and staying close.</dd>
       <dt>How they learn</dt><dd>200 hiders and 200 hunters. Each plays 8 matches a generation against random opponents. The best 80 of each side become parents; children are copies with small random changes, and about 3 in 10 mix 2 parents. The best 10 carry on unchanged.</dd>
       <dt>The real run</dt><dd>800 generations: 1,280,000 matches. This page loads every generation's champion hider and hunter.</dd>
+      <dt>The catch-only runs</dt><dd>2 more full runs of 800 generations, made after viewers asked about the score. The hunter's points for seeing the hider and staying close were removed. Nothing else was changed.</dd>
       <dt>Honest limits</dt><dd>It's a simple 2D game, not real animals. Your browser does its maths slightly differently from the program that made the video, so a single match can drift apart after 10 seconds or so. Across hundreds of matches the results come out the same.</dd>
     </dl>
   </section>
@@ -140,6 +168,6 @@
   <footer>© 2026 Dotlearns. All rights reserved. · <a href="../">dotlearns.co.uk</a> · <a href="https://youtu.be/orl4sBRnWkI" rel="noopener">Watch the video</a></footer>
 </div>
 <script src="sim.js"></script>
-<script src="lab.js"></script>
+<script src="lab.js?v=2"></script>
 </body>
 </html>
