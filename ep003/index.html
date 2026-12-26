@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment 003: Nibbo learns to jump · Dotlearns</title>
+<meta name="description" content="Watch the real run where Nibbos taught themselves to cross holes up to 1 metre wide, build your own hole course, and evolve your own jumpers in your browser.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<style>.btn.on{background:#C2F07A;color:#12302A;border-color:#C2F07A} select{font:inherit;padding:.5rem .7rem;border-radius:10px;background:#245748;color:#F6F3EA;border:1px solid rgba(148,196,178,.4);width:100%}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="wordmark" href="../">d<span class="o"></span>tlearns</a>
+    <nav><a href="../#how">How it works</a><a href="#model">Model card</a></nav>
+  </header>
+
+  <span class="pill">Experiment 003</span>
+  <h1>Nibbo learns to jump.</h1>
+  <p class="lead">My best runner fell into a 50 cm hole 5 seconds in. So 600 copies of him spent 450 generations on a course of 10 holes, each 10 cm wider than the last. Watch the real run from the video, build your own course, or evolve your own jumpers.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="watch">Watch the real run</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="holes">Change the holes</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="evolve">Evolve your own</button>
+  </div>
+
+  <div class="stage"><canvas id="stage" width="1600" height="700"></canvas>
+    <div class="hud"><div class="k" id="hudk">GENERATION</div><div class="v" id="hudv">1</div><div class="d" id="hudd">0.0 s</div></div>
+  </div>
+
+  <!-- 1. the real run -->
+  <div class="panel on" id="p-watch">
+    <p class="note">The runner from Experiment 001, then every generation that set a new record. These are the exact runs from the video.</p>
+    <div class="row" id="gens"></div>
+    <div class="chart"><canvas id="chartW"></canvas></div>
+    <p class="note">The furthest point the best Nibbo reached on his feet, for each of the 450 generations. Look for the long flat stretch: 182 generations stuck at the 1 metre hole.</p>
+  </div>
+
+  <!-- 2. change the holes -->
+  <div class="panel" id="p-holes">
+    <div class="controls">
+      <div class="ctl"><label>Which Nibbo <b id="hgl">Gen 450</b></label><select id="hg"></select>
+        <small>The runner, or any record-setting generation from the real run.</small></div>
+      <div class="ctl"><label>First hole <b id="w0l">40</b> cm wide</label><input type="range" id="w0" min="10" max="120" step="5" value="40">
+        <small>The video started at 40 cm.</small></div>
+      <div class="ctl"><label>Each hole wider by <b id="stl">10</b> cm</label><input type="range" id="st" min="0" max="20" step="1" value="10">
+        <small>0 makes every hole the same width.</small></div>
+      <div class="ctl"><label>Holes every <b id="spl">3.0</b> m</label><input type="range" id="sp" min="1.5" max="5" step="0.1" value="3">
+        <small>Closer holes leave less room to get ready.</small></div>
+    </div>
+    <div class="row"><button class="btn" id="playH">Run it</button><button class="btn ghost" id="resetH">Back to the video's course</button></div>
+    <p class="note" id="holesRes">Your course runs live in your browser. Pick a Nibbo and change the holes.</p>
+  </div>
+
+  <!-- 3. evolve your own -->
+  <div class="panel" id="p-evolve">
+    <div class="controls">
+      <div class="ctl"><label>Nibbos per generation <b id="nl">60</b></label><input type="range" id="N" min="20" max="200" step="10" value="60">
+        <small>The video used 600. More finds better ideas, but each generation takes longer.</small></div>
+      <div class="ctl"><label>Mutation strength <b id="ml">1.0</b></label><input type="range" id="mut" min="0.2" max="3" step="0.1" value="1">
+        <small>How big the random changes to each child's brain are.</small></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="startE">Start evolving</button>
+      <button class="btn ghost" id="pauseE" disabled>Pause</button>
+      <span class="note" id="statusE">Every Nibbo starts as a copy of the runner, with small random changes, on the course from "Change the holes".</span>
+    </div>
+    <div class="chart"><canvas id="chartE"></canvas></div>
+    <p class="note">Your best Nibbo's furthest point on his feet, per generation. Nobody has crossed the 1.1 m hole yet. Can yours?</p>
+  </div>
+
+  <section id="model" class="model-card">
+    <h2>Model card</h2>
+    <p>How this experiment works, in plain English.</p>
+    <dl>
+      <dt>The body</dt><dd>The same Nibbo as Experiment 001: a round body on 2 legs, a hip and a knee on each, 4 muscles with limited force and speed. Only the brain learns.</dd>
+      <dt>The brain</dt><dd>12 neurons, deciding 30 times a second. On top of the senses from Experiment 001 (feet on the ground, tilt, height, speed, a steady rhythm), it now feels 2 new things: how far away the next hole is, and how wide it is.</dd>
+      <dt>The course</dt><dd>10 holes, the first 3 m from the start and then every 3 m. The first is 40 cm wide and each one is 10 cm wider, up to 1.3 m. Fall into a hole and the run is over. 20 seconds per run.</dd>
+      <dt>The score</dt><dd>The furthest point reached while still on your feet (the middle of the body more than 75 cm off the ground). A first version scored the final distance with a penalty for falling over; the Nibbos learned to barely move, so it was replaced.</dd>
+      <dt>How they learn</dt><dd>Generation 1 is 600 copies of the Experiment 001 runner: 1 exact, 599 with small random changes. Each generation, the best 20% become parents, about 3 in 10 children mix 2 parents, and the best 10 carry on unchanged. 450 generations, 270,000 attempts.</dd>
+      <dt>The physics</dt><dd>A spring-and-mass simulation run 360 times a second. Nothing is animated by hand.</dd>
+      <dt>Honest limits</dt><dd>It's a 2D simulation, much simpler than a real animal. The sim has no eyes; the drawn eye simply looks the way Nibbo is travelling. "Watch the real run" replays the exact recorded runs from the video. "Change the holes" and "Evolve your own" are computed live in your browser, and tiny rounding differences between computers can change how a jump turns out, so the same Nibbo on the video's course may land slightly differently there.</dd>
+    </dl>
+  </section>
+
+  <p class="note" style="margin-top:1.5rem">Watch the video: <a href="https://youtu.be/TUZ4xOXWYAs" rel="noopener">I Bet You Can't Guess How He Learned to Jump</a>.</p>
+  <footer>© 2026 Dotlearns. All rights reserved. · <a href="../">dotlearns.co.uk</a></footer>
+</div>
+
+<script src="jumper.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
