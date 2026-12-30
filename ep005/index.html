@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment 005: Two Nibbos, one door · Dotlearns</title>
+<meta name="description" content="Two Nibbos, one button, one door. Set how long the door waits, drop the Nibbos wherever you like, see who stays behind, and evolve your own pairs in your browser.">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<style>.btn.on{background:#C2F07A;color:#12302A;border-color:#C2F07A} select{font:inherit;padding:.5rem .7rem;border-radius:10px;background:#245748;color:#F6F3EA;border:1px solid rgba(148,196,178,.4);width:100%} .tally{font-size:28px;font-weight:800;color:#C2F07A} #stage{cursor:crosshair}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="wordmark" href="../">d<span class="o"></span>tlearns</a>
+    <nav><a href="../#how">How it works</a><a href="#model">Model card</a></nav>
+  </header>
+
+  <span class="pill">Experiment 005</span>
+  <h1>Two Nibbos, one door.</h1>
+  <p class="lead">The door only opens while someone stands on the button. Step off, and it shuts, unless you tell it to wait. Drop the Nibbos wherever you like, set the door's wait, and see who stays behind.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="hold">Hold the door</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="rule">Break the rule</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="evolve">Evolve your own</button>
+  </div>
+
+  <div class="stage"><canvas id="stage" width="1600" height="960"></canvas>
+    <div class="hud"><div class="k" id="hudk">TIME</div><div class="v" id="hudv">0.0 s</div><div class="d" id="hudd"></div></div>
+  </div>
+
+  <!-- 1. hold the door -->
+  <div class="panel on" id="p-hold">
+    <div class="controls">
+      <div class="ctl"><label>Which pair</label><select id="who">
+        <option value="d0">The champions from part 1 (door shuts straight away)</option>
+        <option value="d26" selected>The 2.6 second champions</option>
+        <option value="d30">The 3 second champions</option>
+        <option value="d50">The 5 second champions</option>
+        <option value="stub">The run that never learned (2.6 s, run 3)</option>
+      </select><small>Every pair is the exact brain from the video.</small></div>
+      <div class="ctl"><label>Door waits <b id="dl">2.6</b> s</label><input type="range" id="delay" min="0" max="5" step="0.05" value="2.6">
+        <small>How long the door stays open after the button is let go. The fastest dash possible is about 2.4 s.</small></div>
+    </div>
+    <div class="row"><button class="btn" id="go">Run it</button><button class="btn ghost" id="rand">New random room</button>
+      <span class="note">Or click the room: first click places Nibbo A, second click places Nibbo B.</span></div>
+    <p class="note" id="res">Pick a pair, then run it.</p>
+  </div>
+
+  <!-- 2. break the rule -->
+  <div class="panel" id="p-rule">
+    <p class="note">With the door shutting straight away, the one left behind was the one that reached the button first in 199 rooms out of 199. Can you find a room where it isn't? Place the Nibbos by clicking the room, or let the page try rooms for you.</p>
+    <div class="row"><button class="btn" id="try1">Try this room</button><button class="btn ghost" id="try100">Try 100 random rooms</button><button class="btn ghost" id="clr">Reset count</button></div>
+    <p class="note">Rooms tried: <span class="tally" id="nt">0</span> &nbsp; rule broken: <span class="tally" id="nb">0</span></p>
+    <p class="note" id="rres"></p>
+  </div>
+
+  <!-- 3. evolve your own -->
+  <div class="panel" id="p-evolve">
+    <div class="controls">
+      <div class="ctl"><label>Door waits <b id="edl">3.0</b> s</label><input type="range" id="edelay" min="0" max="5" step="0.05" value="3">
+        <small>Below about 2.4 s, getting both out is impossible.</small></div>
+      <div class="ctl"><label>Pairs per generation <b id="nl">150</b></label><input type="range" id="N" min="20" max="300" step="10" value="150">
+        <small>The video used 300. More finds better ideas, but each generation takes longer.</small></div>
+      <div class="ctl"><label>Rooms per generation <b id="rl">6</b></label><input type="range" id="RN" min="2" max="8" step="1" value="6">
+        <small>New random rooms every generation, like the video's 8.</small></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="startE">Start evolving</button>
+      <button class="btn ghost" id="pauseE" disabled>Pause</button>
+      <button class="btn ghost" id="showE" disabled>Watch the best pair</button>
+      <span class="note" id="statusE">Generation 1 is random brains, just like the video.</span>
+    </div>
+    <div class="chart"><canvas id="chartE"></canvas></div>
+    <p class="note">Share of attempts per generation: <span style="color:#94C4B2">1 out</span> and <span style="color:#C2F07A">both out</span>.</p>
+  </div>
+
+  <section id="model" class="model-card">
+    <h2>Model card</h2>
+    <p>How this experiment works, in plain English.</p>
+    <dl>
+      <dt>The room</dt><dd>10 m by 6 m, with a wall at 7 m and a 1.2 m doorway in it. A button 90 cm across sits in the left part of the room. Past the dashed line on the right, a Nibbo is out.</dd>
+      <dt>The door</dt><dd>Open while anyone stands on the button. When they step off, it stays open for the chosen wait, then shuts. A Nibbo already more than halfway through when it shuts gets through.</dd>
+      <dt>The brain</dt><dd>Both Nibbos share one brain, copied: 10 neurons in the middle, plus 2 that set which way he turns and how fast he goes. They sense the direction and distance of the button, the door, the way out and each other, plus 4 yes/no facts: is the door open, am I on the button, is my partner, is my partner out. No memory and no way to signal each other.</dd>
+      <dt>How they learn</dt><dd>300 pairs per generation, each tried in 8 new random rooms for 40 seconds. Each Nibbo that gets out scores 10, plus up to 5 more for being quick; a pair that doesn't get both out also scores a little for how close it got to the way out. The best 20% become parents, about 3 in 10 children mix 2 parents, and the best 10 carry on unchanged. 400 generations per run.</dd>
+      <dt>The numbers</dt><dd>Each door setting (0, 2, 2.25, 2.4, 2.5, 2.6, 2.75, 3, 3.5, 4 and 5 s) was run 3 times: 31,680,000 attempts in all.</dd>
+      <dt>Honest limits</dt><dd>A simple top-down simulation, nothing like real animals. The sim has no eyes; the drawn eye looks the way Nibbo is facing. Everything here runs live in your browser using the exact brains from the video; races decided by a tenth of a second can very rarely come out differently on different computers.</dd>
+    </dl>
+  </section>
+
+  <p class="note" style="margin-top:1.5rem">Watch the video: <a href="https://youtu.be/4PdjWC3kHw4">Experiment 005 on YouTube</a>.</p>
+  <footer>© 2026 Dotlearns. All rights reserved. · <a href="../">dotlearns.co.uk</a></footer>
+</div>
+
+<script src="door.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
